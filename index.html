@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07080d">
+<title>GTA 2 — Top-Down Mayhem</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" class="hidden">
+    <div class="hud-corner tl">
+      <div class="brand">GTA<span>2</span></div>
+      <div class="stat-block">
+        <div class="stat-row"><span class="stat-label">HEALTH</span>
+          <div class="bar health"><i id="healthFill"></i></div>
+        </div>
+        <div class="stat-row"><span class="stat-label">ARMOR</span>
+          <div class="bar armor"><i id="armorFill"></i></div>
+        </div>
+      </div>
+      <div id="wanted" class="wanted"></div>
+      <div id="district" class="district">INDUSTRIAL DISTRICT · 03:14</div>
+    </div>
+
+    <div class="hud-corner tr">
+      <div class="cash-label">CASH</div>
+      <div id="cash" class="cash">$0</div>
+      <div class="score-line">SCORE <b id="score">0</b></div>
+      <div id="missionCount" class="mission-count">JOBS DONE 0</div>
+    </div>
+
+    <div id="missionPanel" class="mission-panel hidden">
+      <div class="mission-top"><span class="mission-kicker">JOB</span><span id="missionTimer" class="mission-timer">0:00</span></div>
+      <div id="missionTitle" class="mission-title">DEAD DROP</div>
+      <div id="missionObjective" class="mission-objective">Reach the drop point</div>
+      <div class="mission-progress"><i id="missionProgress"></i></div>
+    </div>
+
+    <div id="toasts" class="toasts"></div>
+    <div id="prompt" class="prompt hidden"></div>
+    <div id="carHud" class="car-hud hidden">
+      <div class="car-name" id="carName">SEDAN</div>
+      <div class="bar car"><i id="carHealthFill"></i></div>
+      <div class="speedo"><b id="speed">0</b><span>KM/H</span></div>
+    </div>
+
+    <div class="hud-corner bl">
+      <div class="minimap-wrap">
+        <canvas id="minimap" width="360" height="360"></canvas>
+        <div class="minimap-ring"></div>
+        <div class="minimap-n">N</div>
+      </div>
+      <div class="mm-hint">M — CITY MAP</div>
+    </div>
+
+    <div class="hud-corner br">
+      <div id="weaponName" class="weapon-name">PISTOL</div>
+      <div class="ammo-line"><b id="ammo">60</b><span id="weaponSlots">1 · 2 · 3</span></div>
+      <div class="weapon-dots" id="weaponDots"></div>
+    </div>
+
+    <div id="bigBanner" class="big-banner"></div>
+  </div>
+
+  <!-- ================= TOUCH ================= -->
+  <div id="touch" class="touch hidden">
+    <div class="stick" id="moveStick"><div class="stick-knob" id="moveKnob"></div><div class="stick-label">MOVE</div></div>
+    <div class="stick aim" id="aimStick"><div class="stick-knob" id="aimKnob"></div><div class="stick-label">AIM</div></div>
+    <div class="touch-side">
+      <button id="btnMap" class="tbtn tiny">MAP</button>
+      <button id="btnPause" class="tbtn tiny">II</button>
+    </div>
+    <div class="touch-buttons">
+      <button id="btnFire" class="tbtn fire">FIRE</button>
+      <button id="btnEnter" class="tbtn small">E</button>
+      <button id="btnSwap" class="tbtn small">SWAP</button>
+    </div>
+  </div>
+
+  <!-- ================= START ================= -->
+  <div id="startScreen" class="screen start">
+    <div class="start-inner">
+      <div class="eyebrow">ROCKSTAR NORTH · 1999 · REBUILT FOR THE WEB</div>
+      <h1 class="logo"><span class="logo-grand">GRAND THEFT AUTO</span><span class="logo-two">2</span></h1>
+      <div class="tagline">TOP-DOWN MAYHEM<span class="blink">_</span></div>
+      <p class="pitch">The city is yours for the taking. Jack a ride, take a job from the payphone,
+        and try not to get <em>wasted</em> before sunrise.</p>
+      <button id="startBtn" class="big-btn">ENTER THE CITY <span>▶</span></button>
+      <div class="controls-grid">
+        <div><b>WASD</b><span>move / drive</span></div>
+        <div><b>MOUSE</b><span>aim</span></div>
+        <div><b>CLICK</b><span>shoot</span></div>
+        <div><b>E</b><span>enter / exit</span></div>
+        <div><b>SPACE</b><span>sprint / handbrake</span></div>
+        <div><b>1 2 3</b><span>weapons</span></div>
+        <div><b>M</b><span>city map</span></div>
+        <div><b>ESC</b><span>pause</span></div>
+      </div>
+      <div class="start-foot">BEST WITH KEYBOARD + MOUSE · TOUCH CONTROLS SUPPORTED</div>
+    </div>
+    <div class="start-side">
+      <div class="stamp">R</div>
+      <div class="side-note">ANYWHERE CITY<br>DISTRICT 2<br>03:14 AM<br>RAIN</div>
+    </div>
+  </div>
+
+  <!-- ================= PAUSE ================= -->
+  <div id="pauseScreen" class="screen overlay hidden">
+    <div class="panel">
+      <div class="panel-kicker">GAME PAUSED</div>
+      <h2>TAKE A BREATHER</h2>
+      <div class="pause-stats">
+        <div><span>CASH</span><b id="pauseCash">$0</b></div>
+        <div><span>SCORE</span><b id="pauseScore">0</b></div>
+        <div><span>JOBS</span><b id="pauseJobs">0</b></div>
+        <div><span>WANTED</span><b id="pauseWanted">—</b></div>
+      </div>
+      <button id="resumeBtn" class="big-btn">RESUME <span>▶</span></button>
+      <button id="restartBtn" class="ghost-btn">RESTART CITY</button>
+      <div class="pause-help">
+        <span><b>WASD</b> move</span><span><b>MOUSE</b> aim</span><span><b>CLICK</b> shoot</span>
+        <span><b>E</b> enter/exit</span><span><b>SPACE</b> handbrake</span><span><b>M</b> map</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DEATH ================= -->
+  <div id="deathScreen" class="screen overlay hidden">
+    <div class="wasted">WASTED</div>
+    <div class="death-sub" id="deathSub">THE CITY CHEWED YOU UP AND SPAT YOU OUT</div>
+    <div class="death-cash" id="deathCash">-$500</div>
+    <div class="death-hint">RESPAWNING AT THE HOSPITAL…</div>
+  </div>
+
+  <!-- ================= VICTORY ================= -->
+  <div id="victoryScreen" class="screen overlay hidden">
+    <div class="victory-kicker">ALL FIVE JOBS COMPLETE</div>
+    <h2 class="victory-title">CITY<br><span>CONQUERED</span></h2>
+    <p>Anywhere City belongs to you. The payphones keep ringing, the streets keep burning,
+      and the night is still young.</p>
+    <div class="victory-stats" id="victoryStats"></div>
+    <button id="keepPlayingBtn" class="big-btn">KEEP CAUSING CHAOS <span>▶</span></button>
+  </div>
+
+  <!-- ================= MAP ================= -->
+  <div id="mapScreen" class="screen map hidden">
+    <div class="map-head"><h2>ANYWHERE CITY</h2><span>DISTRICT 2 · NIGHT</span></div>
+    <canvas id="mapCanvas"></canvas>
+    <div class="map-legend">
+      <span><i class="dot you"></i>YOU</span>
+      <span><i class="dot job"></i>JOB</span>
+      <span><i class="dot cop"></i>POLICE</span>
+      <span><i class="dot car"></i>RIDE</span>
+      <span class="map-close">M / ESC TO CLOSE</span>
+    </div>
+    <button id="mapCloseBtn" class="ghost-btn">CLOSE MAP</button>
+  </div>
+</div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
